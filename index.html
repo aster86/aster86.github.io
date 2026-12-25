@@ -2,49 +2,333 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>색칠놀이 개인정보 처리방침</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'sha256-I9Q7NDW1Ki9M3DqvL2RNsBKP9kX9vqzCibQc0Znp2yo='; script-src 'sha256-vOi9QP4rpZVaQo3NcUhrWYLxnmQiDeFRvKIptpRzVXU='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>색칠놀이: 세 살 아이를 위한 색칠 앱</title>
+<meta name="description" content="톡 누르면 칸이 칠해지고 문지르면 크레용처럼 그려지는 유아 색칠 앱입니다. 동물, 바다 생물, 공룡, 탈것 그림 32장이 들어 있고 무료입니다.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://aster86.github.io/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="touch.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://aster86.github.io/">
+<meta property="og:title" content="색칠놀이">
+<meta property="og:description" content="세 살 아이가 톡 누르면 칸이 칠해지는 색칠 앱">
+<meta property="og:image" content="https://aster86.github.io/share.png">
+<link rel="preload" href="jua.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  body { margin: 0; background: #dff4ff; color: #2b2d42; font: 17px/1.75 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; }
-  main { max-width: 640px; margin: 0 auto; padding: 40px 22px 64px; }
-  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 6px; }
-  h2 { font-size: 20px; margin: 34px 0 6px; }
-  p { margin: 0 0 12px; }
-  .meta { color: #4c5070; font-size: 15px; }
-  ul { margin: 0 0 12px; padding-left: 22px; }
-  a { color: #1d4fb0; }
+@font-face { font-family: Jua; src: url(jua.woff2) format("woff2"); font-display: swap; }
+:root { --ink: #2b2d42; --sky: #d3eefb; --hill: #a9db73; --sea: #b5e5fa; --sand: #f6dfa4; --on-sky: var(--ink); --on-hill: var(--ink); --on-sand: var(--ink); --hand: Jua, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.js { --sky: #fff; --hill: #fff; --sea: #fff; --sand: #fff; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 17px/1.7 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, p, dl, dd, figure { margin: 0; }
+h2, .lead, .btn, figcaption, dt, .links { font-family: var(--hand); font-weight: 400; }
+a { color: inherit; text-underline-offset: 4px; }
+svg, img { display: block; }
+:focus-visible { outline: 3px solid; outline-offset: 4px; border-radius: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 칠할 수 있는 칸. 자바스크립트가 켜져 있으면 하얀 종이에서 시작한다 */
+.f { stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; cursor: pointer; }
+.js .f { fill: #fff; }
+.d, .n { pointer-events: none; }
+html:not(.js) .box, html:not(.js) .lead span + span { display: none; }
+
+/* 첫 화면. --h는 언덕 그림의 높이로, 크레용 상자까지 한 화면에 들어오도록 정한다 */
+.hero { --h: clamp(200px, 100svh - 446px, 84vw); position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-height: min(100svh, 1100px); background: var(--sky); color: var(--on-sky); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wash { position: absolute; inset: 0; clip-path: circle(0 at 50% 50%); pointer-events: none; }
+.top { position: relative; z-index: 1; padding: max(24px, env(safe-area-inset-top)) 20px 0; pointer-events: none; }
+.top .f { pointer-events: auto; }
+h1 svg { width: min(100%, 400px); margin-left: -6px; overflow: visible; }
+h1 .f { stroke-width: 56; paint-order: stroke; }
+.lead { font-size: 20px; line-height: 1.5; margin-top: 8px; }
+.lead span { display: block; text-wrap: balance; }
+.land { position: relative; height: var(--h); align-self: end; container: land / size; }
+.scene { position: absolute; left: 50%; bottom: -1px; height: 100%; width: calc(var(--h) * 2000 / 700); transform: translateX(-50%); overflow: visible; }
+.sun, .cloud { position: absolute; overflow: visible; }
+.sun { width: min(13vw, var(--h) * .25); right: 8%; bottom: 82%; }
+.cloud { width: min(21vw, var(--h) * .42); left: 5%; bottom: 80%; }
+
+.tray { position: relative; background: var(--hill); padding: 0 12px 24px; cursor: default; }
+.box { max-width: 560px; margin: 0 auto; }
+fieldset { border: 0; margin: 0; padding: 0 10px; display: flex; justify-content: space-between; min-width: 0; }
+label { flex: 1 1 0; max-width: 56px; padding: 0 2px; cursor: pointer; }
+label svg { width: 100%; height: 76px; transform: translateY(20px); transition: transform .16s; }
+label:nth-of-type(1) { color: #ef3e42; }
+label:nth-of-type(2) { color: #ff8c2b; }
+label:nth-of-type(3) { color: #ffd23f; }
+label:nth-of-type(4) { color: #9bd63c; }
+label:nth-of-type(5) { color: #6fd0f6; }
+label:nth-of-type(6) { color: #2f6fe0; }
+label:nth-of-type(7) { color: #ff8fc0; }
+label:nth-of-type(8) { color: #a5683a; }
+input:checked + svg { transform: none; }
+input:focus-visible + svg { outline: 3px solid var(--on-hill); border-radius: 8px; }
+.front { position: relative; display: flex; gap: 10px; background: #fff; border: 4px solid var(--ink); border-radius: 14px; padding: 9px; }
+.btn { flex: 1; min-height: 48px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-size: 19px; cursor: pointer; }
+.main { background: #ffd23f; }
+.btn:active { transform: translateY(2px); }
+
+main { background: var(--hill); color: var(--on-hill); padding: 44px 20px 60px; }
+section { max-width: 1080px; margin: 0 auto; }
+section + section { margin-top: 72px; }
+h2 { font-size: clamp(29px, 4.4vw, 40px); line-height: 1.25; }
+h2 + p { margin-top: 8px; text-wrap: pretty; }
+figure img { width: 100%; height: auto; }
+figcaption { font-size: 19px; line-height: 1.4; text-wrap: balance; }
+.sheets { display: grid; gap: 28px; margin-top: 20px; }
+.sheets figcaption { margin-bottom: 8px; }
+.pair { display: grid; gap: 28px; align-content: space-between; }
+.screens { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 16px; margin-top: 24px; }
+.screens img { border: 4px solid var(--ink); border-radius: 22px; }
+.screens figcaption { margin-top: 10px; }
+.paper { background: #fff; color: var(--ink); border: 4px solid var(--ink); border-radius: 20px; padding: 26px 22px 30px; }
+dt { font-size: 21px; margin-top: 20px; }
+dd { text-wrap: pretty; }
+
+footer { background: var(--hill); }
+.deep { --h: clamp(min(250px, 74vw), 32vw, 560px); container: deep / size; position: relative; height: var(--h); overflow: hidden; }
+.deep .scene { width: calc(var(--h) * 2000 / 620); }
+.links { background: var(--sand); color: var(--on-sand); padding: 6px 20px max(34px, env(safe-area-inset-bottom)); }
+.links ul { list-style: none; max-width: 1080px; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 19px; }
+.links a { display: inline-block; padding: 9px 0; }
+
+@media (min-width: 480px) and (max-width: 719px) { .cloud { bottom: 64%; } }
+@media (min-width: 720px) {
+  .hero { --h: clamp(230px, 100svh - 446px, 56vw); }
+  .top { padding: 40px 56px 0; }
+  h1 svg { width: clamp(400px, 44vw, 720px); }
+  .lead { font-size: 23px; }
+  main { padding: 64px 56px 84px; }
+  section + section { margin-top: 104px; }
+  .sheets { grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 26px; }
+  .screens { grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .screens img { border-radius: 26px; }
+  .paper { padding: 40px 48px 48px; }
+  dl { display: grid; grid-template-columns: 8.5em 1fr; gap: 16px 24px; margin-top: 24px; }
+  dt { margin: 0; line-height: 1.4; }
+  .links { padding-inline: 56px; }
+}
+/* 가로로 넓은 화면에서는 제목과 동물이 한 칸을 나눠 쓴다. 동물 왼쪽 위의 빈 하늘에 제목이 들어간다 */
+@media (min-width: 720px) and (min-aspect-ratio: 5/4) {
+  .hero { --gap: .8; --h: clamp(210px, min(35vw, 125svh - 385px - 15.6vw), 760px); grid-template-rows: 1fr auto; }
+  .top, .land { grid-area: 1 / 1; }
+  .top { padding-bottom: calc(var(--h) * var(--gap)); }
+  .sun { width: min(7vw, 116px); right: 25%; bottom: 96%; }
+  .cloud { width: min(11vw, 180px); left: auto; right: 4%; bottom: 105%; }
+}
+@media (min-width: 1240px) and (min-aspect-ratio: 5/4) { .hero { --gap: .66; --h: clamp(230px, min(35vw, 154svh - 474px - 19vw), 760px); } }
+/* 가로로 눕힌 휴대폰처럼 낮은 화면에서는 왼쪽에 제목, 오른쪽에 동물 셋을 놓아 크레용까지 한 화면에 넣는다 */
+@media (min-width: 560px) and (max-height: 600px) and (min-aspect-ratio: 5/4) {
+  .hero { --h: max(150px, min(100svh - 164px, 42vw)); grid-template-rows: 1fr auto; }
+  .top, .land { grid-area: 1 / 1; }
+  .top { padding: 14px calc(var(--h) * 1.27 + env(safe-area-inset-right)) 10px max(24px, env(safe-area-inset-left)); }
+  h1 svg { width: min(100%, 72svh); }
+  .lead { font-size: clamp(16px, min(4.6svh, (100vw - var(--h) * 1.27 - 24px) / 19.8), 23px); margin-top: 6px; }
+  .hero [data-k=hill] { transform: translateY(60px); }
+  .scene { left: calc(100% - var(--h) * .63 - env(safe-area-inset-right)); }
+  .deep .scene { left: 50%; }
+  .chick, .elephant { display: none; }
+  /* 언덕 */
+  .rabbit { transform: translate(1093px, 241px) scale(0.7); }
+  .lion { transform: translate(707px, 131px) scale(0.92); }
+  .dog { transform: translate(543px, 330px) scale(0.62); }
+  /* 언덕 끝 */
+  .sun { width: calc(var(--h) * .22); right: 3%; bottom: 72%; }
+  .cloud { width: calc(var(--h) * .33); left: auto; right: calc(var(--h) * .93 + env(safe-area-inset-right)); bottom: 68%; }
+  .tray { padding-bottom: 14px; }
+}
+@supports not (height: 1svh) { .hero { --h: 46vw; } }
+/* 그림이 들어갈 자리의 폭이 좁으면 양 끝의 병아리와 코끼리를 빼고, 더 좁으면 셋을 가운데로 모은다. 잘린 동물이 없게 한다 */
+@container land (max-aspect-ratio: 1965/700) { .chick, .elephant { display: none; } }
+@container land (max-aspect-ratio: 1172/700) {
+  /* 언덕 */
+  .rabbit { transform: translate(1093px, 241px) scale(0.7); }
+  .lion { transform: translate(707px, 131px) scale(0.92); }
+  .dog { transform: translate(543px, 330px) scale(0.62); }
+  /* 언덕 끝 */
+}
+@container deep (max-aspect-ratio: 1530/620) {
+  /* 바다 */
+  .fish { transform: translate(568px, 145px) scale(0.4); }
+  .whale { transform: translate(766px, 106px) scale(0.8); }
+  .turtle { transform: translate(1153px, 369px) scale(0.46); }
+  /* 바다 끝 */
+}
+@media (prefers-reduced-motion: no-preference) { .tray, main, footer, .links { transition: background-color .3s; } }
+@media (prefers-reduced-motion: reduce) { label svg { transition: none; } }
 </style>
+<script>
+document.documentElement.className = "js";
+addEventListener("DOMContentLoaded", () => {
+  const root = document.documentElement, hero = document.querySelector(".hero"), wash = document.querySelector(".wash"), say = document.querySelector("[role=status]");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), NS = "http://www.w3.org/2000/svg";
+  const cells = [...document.querySelectorAll(".f")], NATURAL = "#d3eefb";
+  let id = 0, turn = 0, touched = false, byHand = new Set();
+
+  // 넓은 곳(하늘, 언덕, 바다, 모래)을 칠하면 그 색이 페이지 배경으로 이어지고, 글자는 남색, 하양, 먹색 가운데 잘 읽히는(대비 4.5 이상) 색이 된다
+  const light = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], .05);
+  const lay = (name, c) => {
+    root.style.setProperty("--" + name, c);
+    if (name === "sky") document.querySelector("[name=theme-color]").content = c;
+    root.style.setProperty("--on-" + name, ["#2b2d42", "#ffffff"].find(t => { const a = light(t), b = light(c); return Math.max(a, b) / Math.min(a, b) >= 4.5; }) || "#111111");
+  };
+  const sky = (c, x, y) => {
+    if (calm.matches || x === undefined) return lay("sky", c);
+    const r = hero.getBoundingClientRect(), at = ` at ${x - r.left}px ${y - r.top}px)`;
+    wash.style.background = c;
+    wash.animate([{ clipPath: "circle(0px" + at }, { clipPath: `circle(${Math.hypot(r.width, r.height)}px` + at }], { duration: 420, easing: "ease-in" }).onfinish = () => lay("sky", c);
+  };
+  const paint = (el, c, x, y) => {
+    const set = () => { el.style.fill = c; };
+    if (el.dataset.k) lay(el.dataset.k, c);
+    if (calm.matches || x === undefined) return set();
+    const m = el.parentNode.getScreenCTM(), p = new DOMPoint(x, y).matrixTransform(m.inverse()), b = el.getBBox(), k = "s" + id++;
+    const far = Math.min(Math.hypot(b.width, b.height), Math.hypot(innerWidth, innerHeight) / Math.hypot(m.a, m.b));
+    const clip = document.createElementNS(NS, "clipPath"), dot = document.createElementNS(NS, "circle"), g = document.createElementNS(NS, "g"), n = el.cloneNode();
+    dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); clip.id = k; clip.append(dot);
+    n.setAttribute("class", "f n"); n.style.fill = c; g.setAttribute("clip-path", `url(#${k})`); g.append(clip, n); el.after(g);
+    const t0 = performance.now(), step = t => {
+      const q = Math.min(1, Math.max(0, (t - t0) / 320));
+      dot.setAttribute("r", far * (.1 * q + .9 * q * q));
+      if (q < 1) requestAnimationFrame(step); else { set(); g.remove(); }
+    };
+    requestAnimationFrame(step);
+  };
+
+  document.addEventListener("click", e => {
+    if (e.target.closest("a, button, label, input, .tray")) return;
+    const el = e.target.closest(".f"), c = document.querySelector("input:checked").value;
+    if (el) paint(el, c, e.clientX, e.clientY); else if (e.target.closest(".hero")) sky(c, e.clientX, e.clientY); else return;
+    touched = true; byHand.add(el);
+  });
+  document.getElementById("auto").onclick = () => {
+    // 칠하는 동안 손으로 누른 칸(하늘은 null)은 건너뛴다
+    touched = true; byHand = new Set(); const mine = ++turn;
+    const all = [null, ...cells].map(el => () => { if (!byHand.has(el)) el ? paint(el, el.getAttribute("fill")) : sky(NATURAL); });
+    all.push(() => { say.textContent = "그림을 모두 칠했습니다."; });
+    all.forEach((f, i) => calm.matches ? f() : setTimeout(() => { if (mine === turn) f(); }, i * 26));
+  };
+  document.getElementById("clean").onclick = () => {
+    touched = true; turn++; sky("#ffffff"); cells.forEach(el => paint(el, "#ffffff"));
+    say.textContent = "하얀 종이로 되돌렸습니다.";
+  };
+  // 첫 화면이 뜨면 해 한 곳만 저절로 칠해져, 누르면 어떻게 되는지 보여 준다
+  setTimeout(() => {
+    if (touched) return;
+    const el = document.querySelector(".sun .f"), r = el.getBoundingClientRect();
+    paint(el, "#ffd23f", r.left + r.width / 2, r.top + r.height / 2);
+  }, 900);
+});
+</script>
 </head>
 <body>
+<header class="hero">
+  <i class="wash"></i>
+  <div class="top">
+    <h1><span class="vh">색칠놀이</span><!--title-->
+<svg viewBox="0 0 3398 960" aria-hidden="true" focusable="false">
+<path class="f" fill="#ef3e42" transform="translate(60 840) rotate(-4 402 -380) scale(1 -1)" d="M757 357Q757 356 756 350Q756 344 753 336Q750 327 744 318Q739 309 729 303Q718 296 706 296Q686 296 673 306Q662 314 656 326Q641 354 642 388Q643 421 644 452V466Q630 465 612 465Q593 465 582 464H579V373Q578 362 576 350Q574 339 568 328Q561 315 551 309Q544 304 539 301Q534 298 525 298Q511 298 497 306Q487 312 481 321Q475 330 472 338Q469 346 468 352Q467 359 467 359V689Q466 694 468 712Q469 729 475 741Q485 762 516 765Q533 767 544 763Q555 759 563 750Q570 742 572 734Q574 727 576 719Q579 709 580 698Q580 687 580 676Q579 672 579 664V576Q581 576 588 576Q596 575 606 574Q615 574 626 574Q636 573 645 573V667V679Q644 690 644 700Q645 711 648 722Q652 737 666 752Q682 772 713 768Q739 764 749 742Q755 730 756 713Q758 696 757 692ZM660 230Q701 230 726 218Q751 205 751 182V48Q753 25 751 4Q749 -17 734 -30Q720 -43 697 -43Q692 -43 679 -42Q666 -42 661 -40Q648 -36 640 -28Q633 -20 629 -10Q625 0 624 12Q622 23 621 34Q621 38 620 50Q620 61 620 74Q620 86 620 97Q619 108 618 112Q615 113 602 114Q588 115 551 115Q519 115 512 114Q504 113 503 113H142L141 114Q141 114 134 116Q128 118 120 122Q112 126 104 133Q97 140 96 151Q91 189 109 211Q121 225 135 228Q149 230 150 230ZM37 331Q23 338 19 354Q11 374 16 394Q21 413 32 431Q43 449 56 465Q70 481 80 495Q94 516 108 533Q123 550 138 572Q148 589 160 608Q173 626 175 648Q175 665 176 684Q177 704 182 720Q186 737 196 748Q206 759 225 759Q232 759 242 758Q253 758 263 756Q273 753 281 748Q289 744 292 736Q296 727 296 714Q297 701 297 688Q297 674 297 660Q297 647 300 638Q305 621 310 609Q314 597 322 583Q339 553 352 532Q366 510 384 482Q398 461 410 440Q421 420 426 394Q430 373 422 358Q414 343 400 336Q385 330 368 333Q352 336 340 350L231 497L126 366Q116 354 104 344Q91 333 77 329Q66 327 56 326Q45 326 37 331Z"/>
+<path class="f" fill="#ff8c2b" transform="translate(911 814) rotate(3 380 -380) scale(1 -1)" d="M655 50Q671 49 683 42Q695 36 700 20Q711 -17 674 -30Q662 -35 650 -36Q637 -37 627 -37H202Q182 -37 160 -37Q138 -37 116 -36Q89 -35 78 -19Q68 -3 66 20L62 86Q61 97 62 112Q64 128 73 139Q87 153 105 157Q123 161 145 161H176Q181 161 184 160Q187 160 190 160H586V195H180Q175 195 170 196Q164 196 158 195H134Q124 195 116 195Q108 195 100 197Q91 199 84 201Q76 203 71 211Q65 222 63 232Q61 242 65 254Q68 262 74 266Q80 271 88 274Q96 277 104 278Q111 280 117 281Q125 282 132 282Q140 283 148 283H165Q170 282 174 282Q179 282 184 282H596Q647 282 674 266Q701 251 701 216V146Q701 132 694 119Q688 106 672 96Q659 88 646 88Q633 87 620 87H185V50ZM398 468Q415 448 432 426Q449 404 455 382Q457 372 455 361Q453 350 444 342Q429 332 412 332Q393 332 376 341Q358 350 347 359Q330 374 316 390Q302 405 288 420Q277 432 264 444Q251 456 241 470L142 361Q126 344 108 338Q90 331 74 331Q69 331 59 333Q40 338 33 351Q27 362 29 376Q31 390 37 401Q44 413 52 423Q61 433 70 444Q96 473 120 504Q145 536 174 566V621Q166 620 154 620Q142 621 125 621Q114 621 100 620Q86 619 72 621Q59 623 48 630Q37 636 31 651Q26 662 25 676Q24 690 27 702Q30 716 42 722Q55 727 66 729Q76 731 84 731Q87 731 90 730Q93 730 96 730H177Q179 753 186 774Q194 794 216 802Q233 808 248 805Q262 802 273 793Q284 784 291 770Q298 756 300 741Q301 738 302 736Q302 733 302 730H359Q394 730 415 726Q436 721 450 701Q454 695 456 684Q458 674 456 664Q455 653 451 644Q447 635 441 631Q433 628 424 624Q414 621 406 621Q394 620 384 620Q375 621 363 621Q345 621 335 620Q325 620 311 621Q311 608 311 604Q311 601 311 598Q311 595 311 589Q311 583 311 566Q316 562 324 550Q332 538 340 530Q348 522 357 512Q366 503 376 492Q383 485 388 479Q393 473 398 468ZM702 380Q702 380 701 373Q700 366 697 357Q694 348 688 338Q682 329 672 323Q658 315 644 315Q627 315 611 326Q600 334 594 347Q586 362 584 380Q581 398 580 417Q580 436 581 454Q582 473 582 490Q583 533 583 576Q583 618 583 660V673Q582 684 582 696Q583 709 586 720Q590 735 604 752Q612 762 626 766Q641 771 658 769Q688 764 698 743Q704 730 704 711Q703 692 702 688Z"/>
+<path class="f" fill="#2fa84f" transform="translate(1716 854) rotate(-3 386 -380) scale(1 -1)" d="M671 50Q687 48 699 42Q711 36 716 20Q728 -16 690 -31Q678 -36 666 -37Q654 -38 643 -38H178Q158 -38 136 -38Q115 -37 93 -36Q72 -35 58 -21Q44 -7 42 16L39 86Q38 97 39 112Q40 127 49 137Q63 152 86 156Q110 160 132 160Q146 160 178 160Q211 160 267 160Q323 159 406 159Q488 159 602 159V195H110Q100 195 92 195Q84 195 76 197Q67 199 60 201Q53 203 48 211Q34 232 41 254Q44 262 50 266Q56 271 64 274Q72 277 80 278Q87 279 93 280Q108 283 124 283Q139 283 156 283Q173 283 198 283Q222 283 256 282Q290 282 340 282Q389 282 456 282Q522 282 612 282Q663 282 690 266Q717 251 717 216V145Q717 131 710 118Q704 104 688 95Q675 87 662 86Q649 86 636 86H162V50ZM673 435Q690 434 708 430Q725 426 739 415Q753 404 753 386Q753 376 750 364Q746 352 740 347Q732 339 720 336Q707 332 695 330Q683 329 674 329Q666 329 665 329L132 328Q109 327 84 328Q60 329 43 343Q20 360 20 382Q20 396 30 410Q39 423 55 428Q76 435 98 434Q120 434 143 435Q167 436 184 436Q202 436 218 436Q235 436 253 436Q271 435 296 435V493Q288 493 281 494Q274 494 271 494Q256 495 240 494Q224 494 208 494Q191 494 172 494Q152 495 134 500Q117 505 103 516Q89 527 83 548Q79 559 76 568Q74 576 74 587Q75 592 75 608Q75 624 74 642Q74 661 74 677Q73 693 73 698Q75 711 78 724Q81 736 87 747Q91 753 100 760Q108 766 114 771Q126 776 137 776Q142 776 148 776Q154 775 159 773Q177 768 186 755Q194 744 197 732Q199 724 200 715Q201 706 202 697L208 635Q209 626 208 622Q207 618 211 610Q214 602 218 600Q223 597 229 596Q235 596 241 597Q247 598 253 597H543Q554 598 566 598Q578 597 590 597Q608 597 630 592Q651 586 663 566Q673 550 669 540Q665 529 650 516Q638 506 622 502Q607 497 591 496Q575 494 558 494Q542 494 527 494Q519 494 510 494Q501 495 493 494H459H436Q437 480 438 464Q438 448 438 435Q466 435 498 436Q530 436 562 436Q594 436 623 436Q652 436 673 435Z"/>
+<path class="f" fill="#2f6fe0" transform="translate(2535 830) rotate(5 398 -380) scale(1 -1)" d="M247 772Q260 772 272 771Q284 770 296 768Q334 762 363 733Q387 707 402 674Q418 640 427 603Q436 566 440 528Q444 489 446 453Q448 407 447 361Q446 315 441 270Q436 223 426 176Q417 128 392 90Q371 58 340 38Q309 17 275 10Q244 4 212 8Q180 12 151 29Q124 45 106 69Q87 93 73 125Q53 173 50 224Q46 266 44 308Q43 350 43 392Q43 448 49 504Q51 527 53 550Q55 572 59 594Q63 612 66 628Q69 644 77 661Q85 678 94 693Q104 708 117 720Q139 742 166 754Q193 766 222 770Q228 771 234 771Q241 771 247 772ZM732 56Q730 44 729 32Q728 21 724 9Q722 5 721 2Q720 -1 718 -5Q711 -19 700 -27Q677 -41 649 -34Q633 -31 623 -22Q614 -14 610 -2Q605 11 602 23Q600 35 600 44Q600 53 600 54V659Q600 671 600 685Q600 699 602 713Q604 727 608 739Q612 751 619 758Q630 769 642 772Q654 774 668 774Q685 774 700 764Q714 755 720 738Q729 717 730 694Q731 671 732 648V643Q734 566 733 485Q732 404 732 332V92Q732 83 732 74Q733 65 732 56ZM244 143Q263 143 281 155Q298 167 305 187Q312 207 317 231Q325 277 326 329Q327 381 325 429Q325 448 324 470Q323 491 320 512Q318 533 313 552Q308 572 299 587Q289 604 275 613Q261 622 245 620Q228 618 214 608Q200 598 191 578L182 557Q176 538 173 518Q170 497 168 477Q166 457 165 436Q164 415 164 395Q165 375 164 356Q162 337 164 317Q166 291 170 261Q173 231 181 204Q189 178 204 160Q219 143 244 143Z"/>
+</svg>
+<!--/title--></h1>
+    <p class="lead"><span>세 살 아이가 톡 누르면 칸이 칠해지는 색칠 앱입니다.</span> <span>크레용을 골라 이 화면을 눌러 보세요.</span></p>
+  </div>
+  <div class="land">
+    <svg class="sun" viewBox="0 0 101 101" aria-hidden="true"><circle class="f" fill="#ffd23f" cx="50.5" cy="50.5" r="46"/></svg>
+    <svg class="cloud" viewBox="24 62 150 94" aria-hidden="true"><path class="f" fill="#fffdf7" d="M60 150C28 150 24 104 58 100C58 62 112 54 124 84C152 70 180 96 164 122C176 140 160 150 146 150Z"/></svg>
+    <!--scene-->
+<svg class="scene" viewBox="0 0 2000 700" role="img" aria-label="언덕 위에 병아리, 강아지, 사자, 토끼, 코끼리가 서 있는 색칠 그림">
+<path class="f" data-k="hill" fill="#a9db73" d="M-3000 900V560Q-2200 420 -1300 540T300 530Q700 440 1100 505T2000 480Q2900 380 3600 520T5000 480V900Z"/>
+<g class="chick" transform="translate(50 317) scale(0.62)"><path d="M300 146C250 128 240 82 268 66C280 82 288 90 292 98C286 60 300 36 316 30C326 56 322 80 314 98C326 84 340 78 354 82C356 114 336 138 300 146Z"  class="f" fill="#ef3e42"/><ellipse cx="300" cy="296" rx="164" ry="164"  class="f" fill="#ffd23f"/><ellipse cx="134" cy="332" rx="38" ry="72" transform="rotate(24 134 332)"  class="f" fill="#ff8c2b"/><ellipse cx="134" cy="332" rx="38" ry="72" transform="translate(600 0) scale(-1 1) rotate(24 134 332)"  class="f" fill="#ff8c2b"/><ellipse cx="196" cy="298" rx="30" ry="26"  class="f" fill="#ff8fc0"/><ellipse cx="196" cy="298" rx="30" ry="26" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ff8fc0"/><path d="M130 402L186 360L234 406L280 360L326 406L372 360L418 406L470 366C484 500 398 566 300 566C202 566 118 500 130 402Z"  class="f" fill="#ffe9c7"/><ellipse cx="228" cy="478" rx="32" ry="32"  class="f" fill="#9457d6"/><ellipse cx="352" cy="496" rx="38" ry="38"  class="f" fill="#9bd63c"/><ellipse cx="416" cy="444" rx="26" ry="26"  class="f" fill="#6fd0f6"/><path d="M250 280Q300 238 350 280Q334 326 300 332Q266 326 250 280Z"  class="f" fill="#ff8c2b"/><g class="d"><circle cx="232" cy="232" r="17" fill="#2b2d42"/><circle cx="237.44" cy="225.88" r="6.12" fill="#fff"/><circle cx="368" cy="232" r="17" fill="#2b2d42"/><circle cx="373.44" cy="225.88" r="6.12" fill="#fff"/><path d="M254 282Q300 304 346 282" fill="none" stroke="#2b2d42" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="elephant" transform="translate(1432 100) scale(0.98)"><ellipse cx="300" cy="440" rx="146" ry="112"  class="f" fill="#7fa8d9"/><rect x="180" y="486" width="88" height="90" rx="24"  class="f" fill="#7fa8d9"/><rect x="332" y="486" width="88" height="90" rx="24"  class="f" fill="#7fa8d9"/><path d="M206 128C96 60 18 160 46 286C70 366 172 352 214 290Z"  class="f" fill="#7fa8d9"/><path d="M206 128C96 60 18 160 46 286C70 366 172 352 214 290Z" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#7fa8d9"/><path d="M176 172C108 138 72 202 92 268C110 312 160 300 184 262Z"  class="f" fill="#ff8fc0"/><path d="M176 172C108 138 72 202 92 268C110 312 160 300 184 262Z" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ff8fc0"/><ellipse cx="300" cy="232" rx="136" ry="124"  class="f" fill="#7fa8d9"/><path d="M254 262C252 330 244 392 288 424C334 452 396 426 394 378C392 350 354 348 350 372C346 390 326 386 326 362C326 330 340 300 344 262Q300 232 254 262Z"  class="f" fill="#7fa8d9"/><path d="M244 124L300 24L356 124Q300 148 244 124Z"  class="f" fill="#ef3e42"/><ellipse cx="300" cy="28" rx="22" ry="22"  class="f" fill="#ffd23f"/><g class="d"><circle cx="226" cy="222" r="17" fill="#2b2d42"/><circle cx="231.44" cy="215.88" r="6.12" fill="#fff"/><circle cx="374" cy="222" r="17" fill="#2b2d42"/><circle cx="379.44" cy="215.88" r="6.12" fill="#fff"/><path d="M262 316Q286 326 318 316M258 350Q280 360 312 350" fill="none" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="rabbit" transform="translate(1114 155) scale(0.84)"><ellipse cx="236" cy="116" rx="42" ry="100" transform="rotate(-9 236 116)"  class="f" fill="#ffe9c7"/><ellipse cx="236" cy="116" rx="42" ry="100" transform="translate(600 0) scale(-1 1) rotate(-9 236 116)"  class="f" fill="#ffe9c7"/><ellipse cx="237" cy="124" rx="20" ry="68" transform="rotate(-9 237 124)"  class="f" fill="#ff8fc0"/><ellipse cx="237" cy="124" rx="20" ry="68" transform="translate(600 0) scale(-1 1) rotate(-9 237 124)"  class="f" fill="#ff8fc0"/><ellipse cx="300" cy="466" rx="112" ry="100"  class="f" fill="#ffe9c7"/><ellipse cx="216" cy="554" rx="60" ry="30"  class="f" fill="#ffe9c7"/><ellipse cx="216" cy="554" rx="60" ry="30" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ffe9c7"/><path d="M300 432C258 430 244 396 270 388C280 366 320 366 330 388C356 396 342 430 300 432Z"  class="f" fill="#2fa84f"/><path d="M252 430Q300 404 348 430Q348 496 300 556Q252 496 252 430Z"  class="f" fill="#ff8c2b"/><g class="d"><path d="M268 462H292M332 486H310M284 512H302" fill="none" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><ellipse cx="222" cy="466" rx="36" ry="27" transform="rotate(-12 222 466)"  class="f" fill="#ffe9c7"/><ellipse cx="222" cy="466" rx="36" ry="27" transform="translate(600 0) scale(-1 1) rotate(-12 222 466)"  class="f" fill="#ffe9c7"/><ellipse cx="300" cy="276" rx="138" ry="112"  class="f" fill="#ffe9c7"/><ellipse cx="212" cy="312" rx="27" ry="25"  class="f" fill="#ff8fc0"/><ellipse cx="212" cy="312" rx="27" ry="25" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ff8fc0"/><g class="d"><circle cx="248" cy="264" r="17" fill="#2b2d42"/><circle cx="253.44" cy="257.88" r="6.12" fill="#fff"/><circle cx="352" cy="264" r="17" fill="#2b2d42"/><circle cx="357.44" cy="257.88" r="6.12" fill="#fff"/><ellipse cx="300" cy="294" rx="15" ry="11" fill="#2b2d42"/><path d="M288 326H312V350Q300 356 288 350Z" fill="#fff" stroke="#2b2d42" stroke-width="6" stroke-linejoin="round"/><path d="M300 304V316M300 316Q282 336 262 322M300 316Q318 336 338 322" fill="none" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="lion" transform="translate(672 88) scale(1.0)"><path d="M392 516C468 520 506 470 498 416L526 416C534 500 484 556 396 550Z"  class="f" fill="#ffd23f"/><ellipse cx="512" cy="398" rx="34" ry="34"  class="f" fill="#a5683a"/><ellipse cx="300" cy="480" rx="116" ry="92"  class="f" fill="#ffd23f"/><ellipse cx="300" cy="506" rx="62" ry="58"  class="f" fill="#ffe9c7"/><ellipse cx="228" cy="560" rx="52" ry="28"  class="f" fill="#ffd23f"/><ellipse cx="228" cy="560" rx="52" ry="28" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ffd23f"/><path d="M300.0 80.0A50 50 0 0 1 384.0 102.5A50 50 0 0 1 445.5 164.0A50 50 0 0 1 468.0 248.0A50 50 0 0 1 445.5 332.0A50 50 0 0 1 384.0 393.5A50 50 0 0 1 300.0 416.0A50 50 0 0 1 216.0 393.5A50 50 0 0 1 154.5 332.0A50 50 0 0 1 132.0 248.0A50 50 0 0 1 154.5 164.0A50 50 0 0 1 216.0 102.5A50 50 0 0 1 300.0 80.0Z"  class="f" fill="#ff8c2b"/><ellipse cx="202" cy="150" rx="36" ry="36"  class="f" fill="#ffd23f"/><ellipse cx="202" cy="150" rx="36" ry="36" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ffd23f"/><ellipse cx="300" cy="254" rx="126" ry="116"  class="f" fill="#ffd23f"/><ellipse cx="300" cy="300" rx="64" ry="46"  class="f" fill="#ffe9c7"/><g class="d"><circle cx="246" cy="234" r="17" fill="#2b2d42"/><circle cx="251.44" cy="227.88" r="6.12" fill="#fff"/><circle cx="354" cy="234" r="17" fill="#2b2d42"/><circle cx="359.44" cy="227.88" r="6.12" fill="#fff"/><ellipse cx="300" cy="276" rx="25" ry="16" fill="#2b2d42"/><ellipse cx="292.5" cy="270.4" rx="7.000000000000001" ry="4" fill="#fff"/><path d="M300 290V304M300 304Q281 326 262 308M300 304Q319 326 338 308" fill="none" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="dog" transform="translate(356 176) scale(0.82)"><path d="M400 480C466 476 494 420 476 372C528 388 540 486 436 526Z"  class="f" fill="#e0b27a"/><ellipse cx="300" cy="446" rx="122" ry="112"  class="f" fill="#e0b27a"/><ellipse cx="300" cy="474" rx="68" ry="74"  class="f" fill="#ffe9c7"/><ellipse cx="228" cy="548" rx="54" ry="32"  class="f" fill="#ffe9c7"/><ellipse cx="228" cy="548" rx="54" ry="32" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#ffe9c7"/><path d="M208 336Q300 392 392 336L388 380Q300 430 212 380Z"  class="f" fill="#ef3e42"/><ellipse cx="300" cy="412" rx="24" ry="24"  class="f" fill="#ffd23f"/><ellipse cx="300" cy="226" rx="150" ry="130"  class="f" fill="#e0b27a"/><ellipse cx="362" cy="206" rx="50" ry="58"  class="f" fill="#a5683a"/><path d="M196 120C132 92 82 150 78 238C76 312 150 330 170 268C178 222 186 176 214 140Z"  class="f" fill="#a5683a"/><path d="M196 120C132 92 82 150 78 238C76 312 150 330 170 268C178 222 186 176 214 140Z" transform="matrix(-1 0 0 1 600 0)"  class="f" fill="#a5683a"/><ellipse cx="300" cy="284" rx="76" ry="54"  class="f" fill="#ffe9c7"/><g class="d"><circle cx="238" cy="208" r="17" fill="#2b2d42"/><circle cx="243.44" cy="201.88" r="6.12" fill="#fff"/><circle cx="362" cy="208" r="17" fill="#2b2d42"/><circle cx="367.44" cy="201.88" r="6.12" fill="#fff"/><ellipse cx="300" cy="256" rx="25" ry="17" fill="#2b2d42"/><ellipse cx="292.5" cy="250.05" rx="7.000000000000001" ry="4.25" fill="#fff"/><path d="M300 272V286M300 286Q279 308 258 290M300 286Q321 308 342 290" fill="none" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>
+<!--/scene-->
+  </div>
+  <div class="tray">
+    <div class="box">
+      <svg width="0" height="0" aria-hidden="true"><symbol id="cr" viewBox="0 0 44 76"><g stroke="#2b2d42" stroke-width="3" stroke-linejoin="round"><path fill="currentColor" d="M14 22L19 6Q22 1 25 6L30 22Z"/><rect x="5" y="22" width="34" height="60" rx="5" fill="currentColor"/><path d="M6 34H38M6 62H38"/></g><path d="M6.500 35.500H37.500V60.500H6.500Z" fill="#fff" fill-opacity=".38"/></symbol></svg>
+      <fieldset>
+        <legend class="vh">크레용 고르기</legend>
+        <label><span class="vh">빨강</span><input class="vh" type="radio" name="c" value="#ef3e42" checked><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">주황</span><input class="vh" type="radio" name="c" value="#ff8c2b"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">노랑</span><input class="vh" type="radio" name="c" value="#ffd23f"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">연두</span><input class="vh" type="radio" name="c" value="#9bd63c"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">하늘</span><input class="vh" type="radio" name="c" value="#6fd0f6"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">파랑</span><input class="vh" type="radio" name="c" value="#2f6fe0"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">분홍</span><input class="vh" type="radio" name="c" value="#ff8fc0"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+        <label><span class="vh">갈색</span><input class="vh" type="radio" name="c" value="#a5683a"><svg aria-hidden="true"><use href="#cr"/></svg></label>
+      </fieldset>
+      <div class="front"><button class="btn main" id="auto" type="button">저절로 칠하기</button><button class="btn" id="clean" type="button">처음부터</button></div>
+      <p class="vh" role="status"></p>
+    </div>
+  </div>
+</header>
 <main>
-<h1>색칠놀이 개인정보 처리방침</h1>
-<p class="meta">안드로이드와 아이폰 앱 ‘색칠놀이’(kr.saekchil.kids)에 적용합니다. 시행일은 2026년 12월 25일입니다.</p>
-
-<h2>모으는 정보</h2>
-<p>이 앱은 이름이나 연락처를 묻지 않습니다. 개발자는 이용자의 개인정보를 받거나 보관하지 않습니다. 색칠한 그림도 밖으로 보내지 않습니다. 앱 안에서 결제하는 기능은 없습니다.</p>
-
-<h2>광고</h2>
-<p>구글 플레이에서 받은 안드로이드 앱에는 완성 화면에 광고가 한 개 나옵니다. 광고는 구글의 애드몹(AdMob)이 보여 줍니다. 이때 구글은 다음 정보를 받아 광고 제공, 이용 분석, 부정 사용 방지에 씁니다.</p>
-<ul>
-<li>IP 주소와 이를 바탕으로 짐작한 대략적인 위치</li>
-<li>앱 실행과 누르기 같은 사용 기록</li>
-<li>오류와 성능 기록</li>
-<li>앱 세트 ID 같은 기기 식별 값</li>
-</ul>
-<p>어린이용 설정을 쓰므로 맞춤 광고는 나오지 않고, 광고 ID는 보내지 않습니다. 정보는 암호화해 전송합니다. 구글이 정보를 다루는 방법은 <a href="https://policies.google.com/privacy?hl=ko">구글 개인정보처리방침</a>에서 볼 수 있습니다.</p>
-<p>아이폰과 아이패드용 앱에는 광고가 없고, 다른 회사로 보내는 정보도 없습니다.</p>
-
-<h2>기기에 저장되는 내용</h2>
-<p>색칠한 그림과 설정은 이용자의 기기 안에 저장됩니다. ‘사진 저장’을 누르면 그림이 기기의 사진첩에 저장됩니다. 기기의 백업을 켜 두었다면 색칠 기록이 이용자 본인의 구글이나 애플 계정 백업에 들어갈 수 있습니다. 개발자는 이 백업을 볼 수 없습니다.</p>
-
-<h2>지우는 방법</h2>
-<p>앱을 지우면 앱 안의 그림과 설정도 지워집니다. 사진첩에 저장한 그림은 사진첩에서, 백업은 구글이나 애플 계정 설정에서 지울 수 있습니다.</p>
-
-<h2>문의</h2>
-<p>개인정보에 관한 질문은 개발자 이메일 <a href="mailto:sunghyunham86@gmail.com">sunghyunham86@gmail.com</a>으로 보내 주세요.</p>
-
-<h2>바뀔 때</h2>
-<p>내용이 바뀌면 이 화면에 바뀐 날과 함께 알립니다.</p>
+  <section>
+    <h2>그림 32장이 들어 있습니다</h2>
+    <div class="sheets">
+      <figure><figcaption>동물 12장</figcaption><img src="pictures/animals.svg" width="2532" height="1892" loading="lazy" alt="강아지, 고양이, 토끼, 사자, 코끼리, 곰, 병아리, 돼지, 기린, 판다, 개구리, 펭귄"></figure>
+      <figure><figcaption>바다 생물 12장</figcaption><img src="pictures/sea.svg" width="2532" height="1892" loading="lazy" alt="물고기, 고래, 문어, 거북이, 꽃게, 해파리, 불가사리, 상어, 돌고래, 해마, 복어, 물개"></figure>
+      <div class="pair">
+        <figure><figcaption>공룡 4장</figcaption><img src="pictures/dinos.svg" width="2532" height="612" loading="lazy" alt="티라노사우루스, 트리케라톱스, 브라키오사우루스, 프테라노돈"></figure>
+        <figure><figcaption>탈것 4장</figcaption><img src="pictures/rides.svg" width="2532" height="612" loading="lazy" alt="자동차, 버스, 기차, 비행기"></figure>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>누르고, 문지르고, 꾸밉니다</h2>
+    <p>다 칠하면 동물이 움직이며 인사하고, 색과 동물 이름을 한국어나 영어로 읽어 줍니다.</p>
+    <div class="screens">
+      <figure><picture><source srcset="screens/crayon.avif" type="image/avif"><img src="screens/crayon.webp" width="480" height="853" loading="lazy" alt="크레용으로 하늘과 풀밭을 문질러 칠한 강아지 그림"></picture><figcaption>문지르면 크레용처럼 그려지고 선 밖으로 나가지 않습니다.</figcaption></figure>
+      <figure><picture><source srcset="screens/pattern.avif" type="image/avif"><img src="screens/pattern.webp" width="480" height="853" loading="lazy" alt="반짝이와 꽃무늬로 칠하고 무지개 스티커를 붙인 자동차 그림"></picture><figcaption>무늬와 스티커가 12가지씩 있습니다.</figcaption></figure>
+      <figure><picture><source srcset="screens/night.avif" type="image/avif"><img src="screens/night.webp" width="480" height="853" loading="lazy" alt="밤하늘에 빛나는 펜으로 별과 하트를 그린 그림"></picture><figcaption>밤하늘에는 빛나는 펜으로 그립니다.</figcaption></figure>
+      <figure><picture><source srcset="screens/frames.avif" type="image/avif"><img src="screens/frames.webp" width="480" height="853" loading="lazy" alt="완성한 그림 여섯 장이 액자에 모인 화면"></picture><figcaption>완성한 그림은 액자에 모입니다.</figcaption></figure>
+    </div>
+  </section>
+  <section class="paper">
+    <h2>부모님께</h2>
+    <dl>
+      <dt>받는 곳</dt>
+      <dd>구글 플레이와 앱스토어에 등록을 준비하고 있습니다. 등록이 끝나면 이 자리에 링크를 올립니다.</dd>
+      <dt>가격</dt>
+      <dd>무료입니다. 앱 안에서 결제하는 기능도 없습니다.</dd>
+      <dt>광고</dt>
+      <dd>없습니다.</dd>
+      <dt>개인정보</dt>
+      <dd>모으지 않습니다. 자세한 내용은 <a href="privacy/">개인정보 처리방침</a>에 있습니다.</dd>
+      <dt>아이의 그림</dt>
+      <dd>기기 안에 저장되고 개발자에게 오지 않습니다. 남기고 싶은 그림은 사진첩에 저장할 수 있습니다.</dd>
+      <dt>설정</dt>
+      <dd>‘부모님’ 단추를 누르고 곱셈 문제를 풀어야 열립니다.</dd>
+      <dt>쓸 수 있는 기기</dt>
+      <dd>안드로이드 10 이상, iOS와 iPadOS 16 이상입니다. 인터넷이 없어도 놀 수 있습니다.</dd>
+    </dl>
+  </section>
 </main>
+<footer>
+  <div class="deep"><!--sea-->
+<svg class="scene" viewBox="0 0 2000 620" role="img" aria-label="바닷속에 물고기, 고래, 거북이가 있는 색칠 그림">
+<path class="f" data-k="sea" fill="#b5e5fa" d="M-3000 900V120Q-2750 60 -2500 120T-2000 120T-1500 120T-1000 120T-500 120T0 120T500 120T1000 120T1500 120T2000 120T2500 120T3000 120T3500 120T4000 120T4500 120T5000 120V900Z"/>
+<path class="f" data-k="sand" fill="#f6dfa4" d="M-3000 900V590Q-2000 520 -1000 575T500 560T1300 575T2400 545T5000 580V900Z"/>
+<g class="fish" transform="translate(281 183) scale(0.62)"><path d="M424 300C472 216 538 172 564 194C578 246 548 290 540 300C550 316 580 366 564 410C538 430 472 382 424 300Z"  class="f" fill="#ef3e42"/><path d="M216 200C246 92 384 92 416 214Z"  class="f" fill="#ef3e42"/><path d="M256 404C272 484 372 486 392 392Z"  class="f" fill="#ef3e42"/><ellipse cx="280" cy="300" rx="184" ry="130"  class="f" fill="#ff8c2b"/><path d="M212 179Q242 169 274 170Q246 300 274 430Q242 431 212 421Q178 300 212 179Z"  class="f" fill="#fffdf7"/><path d="M346 179Q376 187 404 204Q382 300 404 396Q376 413 346 421Q316 300 346 179Z"  class="f" fill="#fffdf7"/><path d="M280 300C320 252 384 276 376 318C362 366 300 356 280 300Z"  class="f" fill="#ffd23f"/><ellipse cx="72" cy="112" rx="32" ry="32"  class="f" fill="#d3eefb"/><ellipse cx="142" cy="62" rx="27" ry="27"  class="f" fill="#d3eefb"/><g class="d"><circle cx="164" cy="268" r="30" fill="#fff" stroke="#2b2d42" stroke-width="8"/><circle cx="158" cy="270" r="16" fill="#2b2d42"/><circle cx="163.12" cy="264.24" r="5.76" fill="#fff"/><path d="M106 334Q132 358 162 340" fill="none" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="whale" transform="translate(708 67) scale(0.92)"><path d="M228 176C228 122 216 96 190 98C172 100 164 116 170 134C128 118 132 56 186 48C212 46 230 60 238 76C246 60 266 46 290 48C344 56 348 118 306 134C312 116 304 100 286 98C260 96 250 122 250 176Z"  class="f" fill="#6fd0f6"/><path d="M430 404C492 380 512 300 508 240C464 240 432 208 428 164C468 158 502 176 520 204C532 174 556 156 588 158C588 204 566 236 538 244C550 340 532 440 420 462Z"  class="f" fill="#2f6fe0"/><path d="M46 332C46 208 170 158 290 166C420 174 478 262 492 332C476 446 388 492 268 492C134 492 46 440 46 332Z"  class="f" fill="#2f6fe0"/><path d="M48 350C150 408 340 412 484 356C460 450 380 492 268 492C142 492 54 444 48 350Z"  class="f" fill="#d3eefb"/><path d="M250 372C252 440 304 500 366 486C376 436 340 384 296 362Z"  class="f" fill="#2f6fe0"/><g class="d"><circle cx="140" cy="302" r="18" fill="#2b2d42"/><circle cx="145.76" cy="295.52" r="6.4799999999999995" fill="#fff"/><path d="M110 408Q124 440 146 462M168 418Q180 450 198 474" fill="none" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="turtle" transform="translate(1345 223) scale(0.72)"><path d="M104 220C150 220 184 250 188 290L236 326V416C176 424 136 404 120 363C62 370 24 336 24 292C24 250 58 220 104 220Z"  class="f" fill="#9bd63c"/><path d="M452 410C466 470 512 512 556 500C562 462 540 424 504 400Z"  class="f" fill="#9bd63c"/><path d="M160 392C160 232 270 164 362 164C462 164 544 246 544 392Z"  class="f" fill="#2fa84f"/><ellipse cx="352" cy="270" rx="60" ry="60"  class="f" fill="#ffd23f"/><ellipse cx="240" cy="330" rx="38" ry="38"  class="f" fill="#ffd23f"/><ellipse cx="462" cy="326" rx="40" ry="40"  class="f" fill="#ffd23f"/><path d="M144 372Q352 406 562 372Q584 398 560 424Q352 452 146 424Q122 398 144 372Z"  class="f" fill="#a5683a"/><path d="M236 420C214 486 144 540 88 520C82 484 130 424 180 400Z"  class="f" fill="#9bd63c"/><path d="M66 230Q106 196 152 234Q118 268 88 258Z"  class="f" fill="#2fa84f"/><g class="d"><circle cx="80" cy="284" r="17" fill="#2b2d42"/><circle cx="85.44" cy="277.88" r="6.12" fill="#fff"/><path d="M44 320Q72 344 104 328" fill="none" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>
+<!--/sea--></div>
+  <nav class="links" aria-label="안내"><ul>
+    <li><a href="privacy/">개인정보 처리방침</a></li>
+    <li><a href="support/">도움말과 문의</a></li>
+  </ul></nav>
+</footer>
 </body>
 </html>
