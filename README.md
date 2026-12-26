@@ -5,6 +5,7 @@
 | 파일 | 내용 |
 |---|---|
 | `index.html` | 소개 화면. 크레용을 골라 직접 칠할 수 있습니다 |
+| `play/` | 그림을 골라 칠하는 화면. 앱 저장소의 `web/app.html`에서 `site/finish.py`가 만들므로 직접 고치지 않습니다 |
 | `privacy/index.html` | 앱의 개인정보 처리방침 |
 | `support/index.html` | 도움말과 문의 |
 | `saekchil-privacy/` | 옛 주소로 온 사람을 새 주소로 넘깁니다 |

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'sha256-I9Q7NDW1Ki9M3DqvL2RNsBKP9kX9vqzCibQc0Znp2yo='; script-src 'sha256-vOi9QP4rpZVaQo3NcUhrWYLxnmQiDeFRvKIptpRzVXU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'sha256-aNrKcXoMZd9qkDpI+cU3QouU3jJ6IoQPrK7xYySf5qA='; script-src 'sha256-vOi9QP4rpZVaQo3NcUhrWYLxnmQiDeFRvKIptpRzVXU='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>색칠놀이: 세 살 아이를 위한 색칠 앱</title>
 <meta name="description" content="톡 누르면 칸이 칠해지고 문지르면 크레용처럼 그려지는 유아 색칠 앱입니다. 동물, 바다 생물, 공룡, 탈것 그림 32장이 들어 있고 무료입니다.">
@@ -69,7 +69,7 @@ label:nth-of-type(8) { color: #a5683a; }
 input:checked + svg { transform: none; }
 input:focus-visible + svg { outline: 3px solid var(--on-hill); border-radius: 8px; }
 .front { position: relative; display: flex; gap: 10px; background: #fff; border: 4px solid var(--ink); border-radius: 14px; padding: 9px; }
-.btn { flex: 1; min-height: 48px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-size: 19px; cursor: pointer; }
+.btn { flex: 1 1 auto; display: grid; place-items: center; min-height: 48px; padding: 0 4px; text-decoration: none; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-size: clamp(16px, 4.7vw, 19px); cursor: pointer; }
 .main { background: #ffd23f; }
 .btn:active { transform: translateY(2px); }
 
@@ -83,6 +83,12 @@ figcaption { font-size: 19px; line-height: 1.4; text-wrap: balance; }
 .sheets { display: grid; gap: 28px; margin-top: 20px; }
 .sheets figcaption { margin-bottom: 8px; }
 .pair { display: grid; gap: 28px; align-content: space-between; }
+/* 그림 모음 한 장 위에 칸마다 링크를 얹는다. 간격은 그림 파일의 칸 간격(28)과 같다 */
+.pick { position: relative; }
+.pick div { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: calc(100% * 28 / 1892) calc(100% * 28 / 2532); }
+.pick a { border-radius: 5%; -webkit-tap-highlight-color: transparent; }
+.pick a:active { background: #ffffff80; }
+@media (hover: hover) { .pick a:hover { box-shadow: 0 0 0 4px #ffd23f, 0 0 0 7px var(--ink); } }
 .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 16px; margin-top: 24px; }
 .screens img { border: 4px solid var(--ink); border-radius: 22px; }
 .screens figcaption { margin-top: 10px; }
@@ -268,20 +274,21 @@ addEventListener("DOMContentLoaded", () => {
         <label><span class="vh">분홍</span><input class="vh" type="radio" name="c" value="#ff8fc0"><svg aria-hidden="true"><use href="#cr"/></svg></label>
         <label><span class="vh">갈색</span><input class="vh" type="radio" name="c" value="#a5683a"><svg aria-hidden="true"><use href="#cr"/></svg></label>
       </fieldset>
-      <div class="front"><button class="btn main" id="auto" type="button">저절로 칠하기</button><button class="btn" id="clean" type="button">처음부터</button></div>
+      <div class="front"><a class="btn main" href="play/">그림 고르기</a><button class="btn" id="auto" type="button">저절로 칠하기</button><button class="btn" id="clean" type="button">처음부터</button></div>
       <p class="vh" role="status"></p>
     </div>
   </div>
 </header>
 <main>
   <section>
-    <h2>그림 32장이 들어 있습니다</h2>
+    <h2>그림을 골라 칠해 보세요</h2>
+    <p>그림을 누르면 색칠 화면이 바로 열립니다. 설치하지 않아도 됩니다.</p>
     <div class="sheets">
-      <figure><figcaption>동물 12장</figcaption><img src="pictures/animals.svg" width="2532" height="1892" loading="lazy" alt="강아지, 고양이, 토끼, 사자, 코끼리, 곰, 병아리, 돼지, 기린, 판다, 개구리, 펭귄"></figure>
-      <figure><figcaption>바다 생물 12장</figcaption><img src="pictures/sea.svg" width="2532" height="1892" loading="lazy" alt="물고기, 고래, 문어, 거북이, 꽃게, 해파리, 불가사리, 상어, 돌고래, 해마, 복어, 물개"></figure>
+      <figure><figcaption>동물 12장</figcaption><div class="pick"><img src="pictures/animals.svg" width="2532" height="1892" loading="lazy" alt=""><div><a href="play/#dog" aria-label="강아지 칠하기"></a><a href="play/#cat" aria-label="고양이 칠하기"></a><a href="play/#rabbit" aria-label="토끼 칠하기"></a><a href="play/#lion" aria-label="사자 칠하기"></a><a href="play/#elephant" aria-label="코끼리 칠하기"></a><a href="play/#bear" aria-label="곰 칠하기"></a><a href="play/#chick" aria-label="병아리 칠하기"></a><a href="play/#pig" aria-label="돼지 칠하기"></a><a href="play/#giraffe" aria-label="기린 칠하기"></a><a href="play/#panda" aria-label="판다 칠하기"></a><a href="play/#frog" aria-label="개구리 칠하기"></a><a href="play/#penguin" aria-label="펭귄 칠하기"></a></div></div></figure>
+      <figure><figcaption>바다 생물 12장</figcaption><div class="pick"><img src="pictures/sea.svg" width="2532" height="1892" loading="lazy" alt=""><div><a href="play/#fish" aria-label="물고기 칠하기"></a><a href="play/#whale" aria-label="고래 칠하기"></a><a href="play/#octopus" aria-label="문어 칠하기"></a><a href="play/#turtle" aria-label="거북이 칠하기"></a><a href="play/#crab" aria-label="꽃게 칠하기"></a><a href="play/#jellyfish" aria-label="해파리 칠하기"></a><a href="play/#starfish" aria-label="불가사리 칠하기"></a><a href="play/#shark" aria-label="상어 칠하기"></a><a href="play/#dolphin" aria-label="돌고래 칠하기"></a><a href="play/#seahorse" aria-label="해마 칠하기"></a><a href="play/#puffer" aria-label="복어 칠하기"></a><a href="play/#seal" aria-label="물개 칠하기"></a></div></div></figure>
       <div class="pair">
-        <figure><figcaption>공룡 4장</figcaption><img src="pictures/dinos.svg" width="2532" height="612" loading="lazy" alt="티라노사우루스, 트리케라톱스, 브라키오사우루스, 프테라노돈"></figure>
-        <figure><figcaption>탈것 4장</figcaption><img src="pictures/rides.svg" width="2532" height="612" loading="lazy" alt="자동차, 버스, 기차, 비행기"></figure>
+        <figure><figcaption>공룡 4장</figcaption><div class="pick"><img src="pictures/dinos.svg" width="2532" height="612" loading="lazy" alt=""><div><a href="play/#trex" aria-label="티라노사우루스 칠하기"></a><a href="play/#tricera" aria-label="트리케라톱스 칠하기"></a><a href="play/#brachio" aria-label="브라키오사우루스 칠하기"></a><a href="play/#ptero" aria-label="프테라노돈 칠하기"></a></div></div></figure>
+        <figure><figcaption>탈것 4장</figcaption><div class="pick"><img src="pictures/rides.svg" width="2532" height="612" loading="lazy" alt=""><div><a href="play/#car" aria-label="자동차 칠하기"></a><a href="play/#bus" aria-label="버스 칠하기"></a><a href="play/#train" aria-label="기차 칠하기"></a><a href="play/#plane" aria-label="비행기 칠하기"></a></div></div></figure>
       </div>
     </div>
   </section>
@@ -299,7 +306,7 @@ addEventListener("DOMContentLoaded", () => {
     <h2>부모님께</h2>
     <dl>
       <dt>받는 곳</dt>
-      <dd>구글 플레이와 앱스토어에 등록을 준비하고 있습니다. 등록이 끝나면 이 자리에 링크를 올립니다.</dd>
+      <dd>지금은 이 홈페이지에서 <a href="play/">바로 칠할 수 있습니다</a>. 구글 플레이와 앱스토어에는 등록을 준비하고 있으며, 등록이 끝나면 이 자리에 링크를 올립니다.</dd>
       <dt>가격</dt>
       <dd>무료입니다. 앱 안에서 결제하는 기능도 없습니다.</dd>
       <dt>광고</dt>
@@ -311,7 +318,7 @@ addEventListener("DOMContentLoaded", () => {
       <dt>설정</dt>
       <dd>‘부모님’ 단추를 누르고 곱셈 문제를 풀어야 열립니다.</dd>
       <dt>쓸 수 있는 기기</dt>
-      <dd>안드로이드 10 이상, iOS와 iPadOS 16 이상입니다. 인터넷이 없어도 놀 수 있습니다.</dd>
+      <dd>앱은 안드로이드 10 이상, iOS와 iPadOS 16 이상에서 쓸 수 있고 인터넷이 없어도 됩니다. 홈페이지의 색칠놀이는 처음 열 때 인터넷이 필요합니다.</dd>
     </dl>
   </section>
 </main>
